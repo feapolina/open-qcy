@@ -19,6 +19,13 @@
       }
     ],
     "security": {
+      "capabilities": [
+        {
+          "identifier": "main-events",
+          "windows": ["main"],
+          "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+        }
+      ],
       "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost",
       "devCsp": "default-src 'self'; connect-src ipc: http://ipc.localhost ws://localhost:1420; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
     }

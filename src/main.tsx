@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
 import { AudioLines, Battery, Bluetooth, ChevronDown, Ear, Gamepad2, RefreshCw, Search } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
@@ -7,10 +8,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import './index.css'
 
-const labels = { normal: 'Normal', barulho: 'Barulho', adaptavel: 'Adaptável' }
+const labels = { normal: 'Normal', barulho: 'Barulho', adaptavel: 'Adaptável', transparencia: 'Transparência' }
 type Mode = keyof typeof labels
 const modes = Object.keys(labels) as Mode[]
-type Settings = { ble_address: string; audio_address: string; restore: boolean; preferred_mode: Mode }
+type Settings = { ble_address: string; audio_address: string; restore: boolean; battery_alert: boolean; preferred_mode: Mode }
 type DeviceStatus = { mode: string; battery: number | null; eq_preset: number | null; game_mode: boolean | null }
 const presets = [
   { id: 1, name: 'Padrão', gradient: 'linear-gradient(145deg, #b74448, #593597 48%, #12687c)' },
@@ -19,7 +20,7 @@ const presets = [
   { id: 4, name: 'Rock', gradient: 'linear-gradient(145deg, #53328c, #303e7c 52%, #1c637e)' },
   { id: 5, name: 'Suave', gradient: 'linear-gradient(145deg, #33637f, #316568 54%, #28554f)' },
 ]
-const empty: Settings = { ble_address: '', audio_address: '', restore: false, preferred_mode: 'adaptavel' }
+const empty: Settings = { ble_address: '', audio_address: '', restore: false, battery_alert: false, preferred_mode: 'adaptavel' }
 const photo = new URL('./assets/qcy-h3.png', import.meta.url).href
 
 function greeting(hour: number) {
@@ -50,6 +51,18 @@ function App() {
       setSettings(value)
       await connectDevice(value)
     }, true)
+  }, [])
+
+  useEffect(() => {
+    const subscriptions = [
+      listen<DeviceStatus | null>('qcy-status', ({ payload }) => setDevice(payload)),
+      listen<string>('qcy-error', ({ payload }) => setError(payload)),
+      listen<Mode>('qcy-preferred', ({ payload }) => setSettings(previous => ({ ...previous, preferred_mode: payload }))),
+    ]
+    for (const subscription of subscriptions) void subscription.catch(() => {})
+    return () => {
+      for (const subscription of subscriptions) void subscription.then(unlisten => unlisten()).catch(() => {})
+    }
   }, [])
 
   async function run(message: string, operation: () => Promise<void>, resetsConnection = false) {
@@ -248,6 +261,22 @@ function App() {
               </label>
               <Button className="h-11 rounded-xl" variant="outline" onClick={() => refresh()}><RefreshCw size={16} aria-hidden /> Consultar</Button>
             </fieldset>
+            <label className="flex min-h-11 items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 shrink-0 accent-primary"
+                checked={settings.battery_alert}
+                disabled={!!busy || !settings.ble_address}
+                onChange={event => {
+                  const enabled = event.target.checked
+                  void run('Salvando aviso de bateria…', async () => {
+                    await invoke('set_battery_alert', { enabled })
+                    setSettings(previous => ({ ...previous, battery_alert: enabled }))
+                  })
+                }}
+              />
+              Avisar quando a bateria chegar a 20%
+            </label>
           </details>
           <div aria-live="polite" className="wrap-anywhere text-sm">
             {error ? <p className="rounded-xl bg-red-50 px-4 py-3 text-red-800">{error}</p> : busy && <p className="px-1 text-muted-foreground">{busy}</p>}

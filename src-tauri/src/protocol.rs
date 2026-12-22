@@ -7,15 +7,54 @@ pub enum Mode {
     Barulho,
     #[default]
     Adaptavel,
+    Transparencia,
 }
 
 impl Mode {
+    pub const ALL: [Self; 4] = [Self::Normal, Self::Barulho, Self::Adaptavel, Self::Transparencia];
+
+    pub fn next(self) -> Self {
+        match self {
+            Self::Normal => Self::Barulho,
+            Self::Barulho => Self::Adaptavel,
+            Self::Adaptavel => Self::Transparencia,
+            Self::Transparencia => Self::Normal,
+        }
+    }
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Normal => "normal",
+            Self::Barulho => "barulho",
+            Self::Adaptavel => "adaptavel",
+            Self::Transparencia => "transparencia",
+        }
+    }
+
     pub fn bytes(self) -> [u8; 3] {
         match self {
             Self::Normal => [2, 0, 0],
             Self::Barulho => [1, 1, 2],
             Self::Adaptavel => [1, 5, 0],
+            Self::Transparencia => [3, 1, 4],
         }
+    }
+}
+
+#[derive(Default)]
+pub struct LowBatteryAlert {
+    sent: bool,
+}
+
+impl LowBatteryAlert {
+    pub fn update(&mut self, enabled: bool, battery: Option<u8>) -> bool {
+        if !enabled || battery.is_some_and(|level| level > 20) {
+            self.sent = false;
+        } else if battery.is_some() && !self.sent {
+            self.sent = true;
+            return true;
+        }
+        false
     }
 }
 
@@ -175,7 +214,7 @@ pub fn parse_mode(payload: &[u8]) -> Result<Option<Mode>, String> {
     let [0x17, 3, first, second, third] = payload else {
         return Err("Resposta ANC inválida.".into());
     };
-    Ok([Mode::Normal, Mode::Barulho, Mode::Adaptavel]
+    Ok(Mode::ALL
         .into_iter()
         .find(|mode| mode.bytes() == [*first, *second, *third]))
 }

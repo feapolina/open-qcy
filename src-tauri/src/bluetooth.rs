@@ -195,7 +195,7 @@ impl Session {
             result => result,
         };
         let (mut session, mut mode) = initial?;
-        if settings.restore && mode != mode_id(settings.preferred_mode) {
+        if settings.restore && mode != settings.preferred_mode.id() {
             mode = match session.apply(settings.preferred_mode).await {
                 Ok(mode) => mode,
                 Err(error) => {
@@ -240,7 +240,7 @@ impl Session {
     pub async fn read(&mut self) -> Result<String, String> {
         let reply = self.request(0xff, &[0xfe, 1, 0x17]).await?;
         Ok(match protocol::parse_mode(&reply)? {
-            Some(mode) => mode_id(mode).into(),
+            Some(mode) => mode.id().into(),
             None => format!(
                 "Desconhecido ({:02x} {:02x} {:02x})",
                 reply[2], reply[3], reply[4]
@@ -345,22 +345,18 @@ impl Session {
         command.extend(mode.bytes());
         self.request(0xff, &command).await?;
         let actual = self.read().await?;
-        if actual != mode_id(mode) {
+        if actual != mode.id() {
             return Err(format!("O fone retornou {actual} ao confirmar o modo."));
         }
         Ok(actual)
     }
 
+    pub async fn is_disconnected(&mut self) -> bool {
+        matches!(timeout(Duration::from_secs(2), self.device.is_connected()).await, Ok(Ok(false)))
+    }
+
     pub async fn close(self) {
         let _ = timeout(Duration::from_secs(5), self.device.disconnect()).await;
-    }
-}
-
-fn mode_id(mode: Mode) -> &'static str {
-    match mode {
-        Mode::Normal => "normal",
-        Mode::Barulho => "barulho",
-        Mode::Adaptavel => "adaptavel",
     }
 }
 

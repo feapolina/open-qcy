@@ -38,12 +38,9 @@ async fn main() -> std::process::ExitCode {
 async fn run(args: Args) -> Result<String, String> {
     let mode = match args.action {
         Action::Status => None,
-        Action::Set { mode } => Some(match mode.as_str() {
-            "normal" => Mode::Normal,
-            "barulho" => Mode::Barulho,
-            "adaptavel" => Mode::Adaptavel,
-            _ => return Err("Escolha normal, barulho ou adaptavel.".into()),
-        }),
+        Action::Set { mode } => Some(Mode::ALL.into_iter()
+            .find(|candidate| candidate.id() == mode)
+            .ok_or("Escolha normal, barulho, adaptavel ou transparencia.")?),
     };
     let path = match args.config {
         Some(path) => path,

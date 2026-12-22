@@ -12,6 +12,7 @@ pub struct Settings {
     pub ble_address: String,
     pub audio_address: String,
     pub restore: bool,
+    pub battery_alert: bool,
     pub preferred_mode: Mode,
 }
 

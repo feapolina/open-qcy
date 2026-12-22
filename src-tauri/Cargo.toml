@@ -5,12 +5,15 @@ edition = "2021"
 default-run = "open-qcy"
 
 [features]
-desktop = ["dep:tauri", "tauri/wry"]
+desktop = ["dep:tauri", "tauri/wry", "tauri/tray-icon", "dep:tauri-plugin-global-shortcut", "dep:tauri-plugin-notification", "dep:tauri-plugin-single-instance"]
 custom-protocol = ["desktop", "tauri/custom-protocol"]
 default = ["desktop"]
 
 [dependencies]
 tauri = { version = "2", default-features = false, optional = true }
+tauri-plugin-global-shortcut = { version = "2", optional = true }
+tauri-plugin-notification = { version = "2", optional = true }
+tauri-plugin-single-instance = { version = "2", optional = true }
 btleplug = "0.13"
 clap = { version = "4", features = ["derive"] }
 futures = "0.3"

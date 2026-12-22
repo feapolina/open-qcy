@@ -7,13 +7,15 @@ Aplicativo desktop para consultar e alterar o cancelamento de ruído do QCY H3. 
 1. Ligue o QCY H3 e feche o app oficial no celular se ele estiver conectado ao fone.
 2. Ao abrir, o app tenta conectar automaticamente. Se o campo BLE estiver vazio, ele busca um anúncio `QCY H3-APP`. Se houver vários candidatos ou o fone anunciar sem nome, abra **Endereços Bluetooth** para preencher o endereço BLE e clique em **Conectar**.
 3. No Linux, preencha também o endereço Bluetooth de áudio em **Endereços Bluetooth**. Você pode encontrá-lo com `bluetoothctl devices`. No Windows, o campo de áudio é opcional.
-4. Clique em **Som ambiente** para alternar entre **Normal**, **Barulho** e **Adaptável**. O modo só é salvo após confirmação pelo fone.
+4. Clique em **Som ambiente** para alternar entre **Normal**, **Barulho**, **Adaptável** e **Transparência**. O modo só é salvo após confirmação pelo fone.
 
 Em **Opções de som** você pode consultar o modo atual e marcar **Restaurar modo preferido ao conectar** para reaplicar a preferência na próxima conexão. No Linux, pode haver uma breve pausa de áudio durante a recuperação da conexão de controle.
 
-A porcentagem de bateria abaixo da [foto oficial do QCY H3](https://www.qcy.com/products/qcy-h3-wireless-headphone) vem do próprio fone. A leitura é atualizada ao conectar, consultar ou aplicar um modo. O app indica quando a leitura está indisponível.
+A porcentagem de bateria abaixo da [foto oficial do QCY H3](https://www.qcy.com/products/qcy-h3-wireless-headphone) vem do próprio fone. O app atualiza a leitura a cada 30 segundos enquanto conectado, inclusive na bandeja. Em **Opções de som**, você pode ativar o aviso de bateria a 20%.
 
-Clique no card **EQ** para alternar entre **Padrão**, **Pop**, **Graves**, **Rock** e **Suave**. O app mostra o preset após confirmar a configuração no fone. A disponibilidade depende do firmware e do suporte ao comando EQ 0x22, documentado no [protocolo do H3](https://github.com/tsnery/h3-control/blob/main/docs/protocol/qcy-h3-rcsp.md#62-eq).
+O menu do ícone na bandeja mostra a bateria e permite alternar **Som ambiente** e **Game Mode**. Fechar a janela mantém o app na bandeja. Use **Sair** no menu para encerrar. Quando disponíveis, **Ctrl+Alt+Shift+N** alterna o som ambiente e **Ctrl+Alt+Shift+G** alterna o Game Mode. O menu indica quais atalhos foram registrados.
+
+Clique no card **EQ** para alternar entre **Padrão**, **Pop**, **Graves**, **Rock** e **Suave**. O app mostra o preset após confirmar a configuração no fone. A disponibilidade depende do firmware e do suporte a um dos formatos de EQ 0x20 ou 0x22, documentados no [protocolo do H3](https://github.com/tsnery/h3-control/blob/main/docs/protocol/qcy-h3-rcsp.md#62-eq).
 
 Use **Game Mode** para ativar ou desativar o modo de baixa latência do fone. O card mostra o estado confirmado pelo QCY H3.
 

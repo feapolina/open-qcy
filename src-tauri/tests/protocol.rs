@@ -80,3 +80,23 @@ fn custom_game_mode_reply_uses_its_own_on_and_off_values() {
     assert_eq!(parse_custom_game_mode(&[9, 1, 2]), Some(false));
     assert_eq!(parse_custom_game_mode(&[9, 1, 0]), None);
 }
+
+#[test]
+fn transparency_uses_the_h3_ambient_sound_command() {
+    assert_eq!(Mode::Transparencia.bytes(), [3, 1, 4]);
+    assert_eq!(parse_mode(&[0x17, 3, 3, 1, 4]).unwrap(), Some(Mode::Transparencia));
+    assert_eq!(Mode::Transparencia.next(), Mode::Normal);
+}
+
+#[test]
+fn low_battery_alert_rearms_only_after_recovery() {
+    use open_qcy::protocol::LowBatteryAlert;
+    let mut alert = LowBatteryAlert::default();
+    assert!(!alert.update(false, Some(19)));
+    assert!(alert.update(true, Some(20)));
+    assert!(!alert.update(true, Some(19)));
+    assert!(!alert.update(true, None));
+    assert!(!alert.update(true, Some(19)));
+    assert!(!alert.update(true, Some(21)));
+    assert!(alert.update(true, Some(20)));
+}
