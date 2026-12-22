@@ -1,0 +1,30 @@
+[package]
+name = "open-qcy"
+version = "0.2.0"
+edition = "2021"
+default-run = "open-qcy"
+
+[features]
+desktop = ["dep:tauri", "tauri/wry"]
+custom-protocol = ["desktop", "tauri/custom-protocol"]
+default = ["desktop"]
+
+[dependencies]
+tauri = { version = "2", default-features = false, optional = true }
+btleplug = "0.13"
+clap = { version = "4", features = ["derive"] }
+futures = "0.3"
+rand = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time", "process"] }
+uuid = "1"
+
+[build-dependencies]
+tauri-build = "2"
+
+
+[[bin]]
+name = "open-qcy-cli"
+path = "src/cli.rs"

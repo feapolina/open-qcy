@@ -37,3 +37,7 @@ specs/
 *.jks
 id_rsa*
 id_ed25519*
+
+node_modules/
+src-tauri/target/
+src-tauri/gen/
