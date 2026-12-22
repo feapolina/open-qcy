@@ -113,14 +113,6 @@ function App() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6">
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm font-bold">Open QCY</div>
-        <span className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold" role="status">
-          <span className={`size-2 rounded-full ${device ? 'bg-emerald-600' : 'bg-muted-foreground'}`} aria-hidden />
-          {device ? 'Conectado' : 'Desconectado'}
-        </span>
-      </header>
-
       <div className="grid items-start gap-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <section className="device-card flex min-w-0 flex-col rounded-[2rem] border border-border p-6 sm:p-7" aria-labelledby="greeting">
           <h1 id="greeting" className="text-[clamp(2.75rem,7vw,4rem)] leading-[0.98] font-bold tracking-[-0.075em]">{salutation}</h1>
@@ -134,6 +126,10 @@ function App() {
               : <span className="battery-gauge" aria-hidden><meter min={0} max={100} value={battery} /></span>}
             {battery !== null ? <span><span className="sr-only">Bateria </span>{battery}%</span> : device ? 'Bateria indisponível' : 'Conecte para ver a bateria'}
           </div>
+          <p className="mt-3 flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground" role="status">
+            <span className={`size-2 rounded-full ${device ? 'bg-emerald-600' : 'bg-muted-foreground'}`} aria-hidden />
+            {device ? 'Conectado' : 'Desconectado'}
+          </p>
         </section>
 
         <div className="grid min-w-0 gap-4">
